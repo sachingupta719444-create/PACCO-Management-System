@@ -1,0 +1,25 @@
+from django.conf import settings
+from django.http import HttpResponse
+
+
+class CorsMiddleware:
+    """Small dependency-free CORS middleware for the separately hosted frontend."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        origin = request.headers.get("Origin")
+        allowed = origin and origin in settings.CORS_ALLOWED_ORIGINS
+
+        if request.method == "OPTIONS" and allowed:
+            response = HttpResponse(status=204)
+        else:
+            response = self.get_response(request)
+
+        if allowed:
+            response["Access-Control-Allow-Origin"] = origin
+            response["Vary"] = "Origin"
+            response["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            response["Access-Control-Allow-Headers"] = "Accept, Content-Type, X-CSRFToken"
+        return response

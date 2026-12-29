@@ -1,0 +1,2727 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PACCO Automation - Inventory Management</title>
+
+<style>
+/* ==========================================
+   BASIC PAGE STYLES
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #110e0d;
+    font-size: 16px;
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.header {
+    background: #e0410c;
+    color: white;
+    padding: 20px 25px;
+}
+
+.header-content {
+    display: grid;
+    grid-template-columns: 190px minmax(280px, 1fr) max-content;
+    align-items: center;
+    gap: 22px;
+    min-height: 100px;
+}
+
+.logo {
+    background: white;
+    border-radius: 8px;
+    padding: 7px;
+    flex-shrink: 0;
+}
+
+.logo img {
+    width: 180px;
+    height: 65px;
+    object-fit: contain;
+    display: block;
+}
+
+.brand {
+    text-align: center;
+    min-width: 0;
+}
+
+.brand h1 {
+    font-size: 29px;
+    margin-bottom: 9px;
+}
+
+.brand p:first-of-type {
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.brand p:last-of-type {
+    font-size: 19px;
+    font-weight: bold;
+    color: #ffe1c7;
+    margin-top: 8px;
+}
+
+/* ==========================================
+   MAIN MENU
+========================================== */
+
+.menu-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nav-title {
+    color: #ffe1c7;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px;
+    text-align: right;
+}
+
+.navigation {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: 100%;
+}
+
+.nav-links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff80 transparent;
+}
+
+.nav-links::-webkit-scrollbar {
+    height: 5px;
+}
+
+.nav-links::-webkit-scrollbar-thumb {
+    background: #ffffff80;
+    border-radius: 10px;
+}
+
+.nav-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 15px;
+    min-height: 42px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.nav-btn:hover {
+    background: #d46b03;
+}
+
+.nav-btn.active {
+    background: #0701af;
+    font-weight: bold;
+}
+
+/* ==========================================
+   LOGGED-IN USER AND LOGOUT
+========================================== */
+
+.nav-utility {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #ffffff55;
+}
+
+.admin-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 9px 14px;
+    color: white;
+    background: #ffffff20;
+    border: 1px solid #ffffff55;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.online-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    background: #22c55e;
+    border-radius: 50%;
+    margin-right: 8px;
+    box-shadow: 0 0 6px #22c55e;
+}
+
+.logout-form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.logout-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 42px;
+    padding: 10px 15px;
+    margin: 0;
+    color: white !important;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.logout-btn:hover {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+}
+
+/* ==========================================
+   GENERAL LAYOUT
+========================================== */
+
+.content {
+    padding: 25px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page-heading {
+    margin-bottom: 22px;
+}
+
+.page-heading h2 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: #64748b;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   DASHBOARD BANNER
+========================================== */
+
+.dashboard-banner {
+    width: 100%;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e2e8f0;
+    position: relative;
+    aspect-ratio: 16 / 6;
+}
+
+.banner-slideshow {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.banner-slideshow img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    animation: bannerFade 20s infinite;
+}
+
+.banner-slideshow img:nth-child(1) { animation-delay: 0s; }
+.banner-slideshow img:nth-child(2) { animation-delay: 5s; }
+.banner-slideshow img:nth-child(3) { animation-delay: 10s; }
+.banner-slideshow img:nth-child(4) { animation-delay: 15s; }
+
+@keyframes bannerFade {
+    0% { opacity: 0; }
+    5% { opacity: 1; }
+    25% { opacity: 1; }
+    30% { opacity: 0; }
+    100% { opacity: 0; }
+}
+
+/* ==========================================
+   DASHBOARD CARDS
+========================================== */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    padding: 22px;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 4px 12px #00000012;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 7px 18px #00000020;
+}
+
+.stat-card:focus-visible {
+    outline: 3px solid #111827;
+    outline-offset: 3px;
+}
+
+.stat-card p {
+    margin: 12px 0;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+}
+
+.stat-icon {
+    font-size: 27px;
+}
+
+.blue { background: linear-gradient(135deg, #2563eb, #1e40af); }
+.green { background: linear-gradient(135deg, #10b981, #047857); }
+.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+.purple { background: linear-gradient(135deg, #9333ea, #6b21a8); }
+.orange { background: linear-gradient(135deg, #f97316, #c2410c); }
+.pink { background: linear-gradient(135deg, #ec4899, #be185d); }
+
+/* ==========================================
+   GENERAL PANELS AND TABLES
+========================================== */
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #00000005;
+}
+
+.panel h3 {
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 15px;
+}
+
+th {
+    background: #eff6ff;
+    color: #200989;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.normal { color: #166534; background: #dcfce7; }
+.low { color: #92400e; background: #fef3c7; }
+.out { color: #991b1b; background: #fee2e2; }
+.pending { color: #1e40af; background: #dbeafe; }
+
+.empty {
+    text-align: center;
+    color: #64748b;
+    padding: 25px;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.btn {
+    padding: 11px 17px;
+    background: #d53200;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+    margin: 2px;
+}
+
+.btn:hover { opacity: .9; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-green { background: #16a34a; }
+.btn-gray { background: #64748b; }
+.btn-blue { background: #2563eb; }
+
+.btn-edit {
+    background: #2563eb;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.btn-delete {
+    background: #dc2626;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.btn-machine-delete {
+    background: #dc2626;
+    padding: 11px 13px;
+    font-size: 14px;
+}
+
+.back-button {
+    margin-bottom: 18px;
+}
+
+/* ==========================================
+   MACHINE CARDS
+========================================== */
+
+.machine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.machine-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.machine-card-top {
+    background: #fff1e9;
+    padding: 25px;
+    text-align: center;
+}
+
+.machine-icon {
+    width: 130px;
+    height: 110px;
+    margin: 0 auto 12px;
+    font-size: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #ffeadc;
+}
+
+.machine-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.machine-card-top h3 {
+    font-size: 23px;
+    color: #9a3412;
+    margin-bottom: 7px;
+}
+
+.machine-card-body { padding: 20px; }
+
+.machine-card-body p {
+    color: #475569;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.machine-count {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.machine-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.machine-description {
+    line-height: 1.7;
+    color: #475569;
+    margin: 10px 0 18px;
+}
+
+.machine-image-preview {
+    width: 150px;
+    height: 120px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+.machine-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.machine-image-remove-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.machine-image-remove-option input {
+    width: 17px;
+    height: 17px;
+}
+
+/* ==========================================
+   STOCK PAGE
+========================================== */
+
+.stock-heading-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.stock-heading-row .page-heading {
+    margin: 0;
+    flex: 1;
+    min-width: 250px;
+}
+
+.add-part-button {
+    background: #16a34a;
+    padding: 13px 20px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.add-part-panel { border-top: 4px solid #16a34a; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-weight: bold;
+    font-size: 14px;
+    color: #334155;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
+    color: #172033;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: 2px solid #fed7aa;
+    border-color: #ea580c;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stock-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.stock-toolbar h3 { margin: 0; }
+
+.search-box {
+    max-width: 370px;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    margin: 15px 0;
+}
+
+.parts-heading-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.parts-heading-row .page-heading {
+    margin: 0;
+    flex: 1;
+}
+
+.parts-heading-row .btn { white-space: nowrap; }
+.edit-form-panel { border-top: 4px solid #2563eb; }
+
+.form-note {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.action-cell { white-space: nowrap; }
+
+.product-image {
+    width: 54px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+}
+
+.image-placeholder {
+    display: inline-flex;
+    width: 54px;
+    height: 54px;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border-radius: 7px;
+    color: #94a3b8;
+    font-size: 22px;
+}
+
+/* ==========================================
+   COMPANY INFORMATION
+========================================== */
+
+.company-layout {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 25px;
+    align-items: stretch;
+    margin-bottom: 25px;
+}
+
+.company-information,
+.Director-mission-card,
+.company-image-card,
+.company-map {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 5px 18px #00000008;
+    min-width: 0;
+}
+
+.company-information {
+    border-top: 5px solid #d94a12;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.company-information h3,
+.mission-content h3 {
+    font-size: 21px;
+    color: #243247;
+}
+
+.company-detail-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 22px;
+}
+
+.company-detail {
+    padding: 16px 5px;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.company-detail-label {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 7px;
+}
+
+.company-detail-value {
+    display: block;
+    color: #172033;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.company-detail-value a {
+    color: #c2410c;
+    text-decoration: none;
+}
+
+.company-intro {
+    border-top: 1px solid #e8edf3;
+    padding-top: 20px;
+}
+
+.company-intro h4 {
+    font-size: 18px;
+    color: #243247;
+    margin-bottom: 11px;
+}
+
+.company-intro p {
+    font-size: 14px;
+    line-height: 1.85;
+    color: #526174;
+    margin: 0 0 12px;
+}
+
+.company-focus {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.company-focus-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #f7f9fc;
+    border: 1px solid #e7edf4;
+    border-radius: 8px;
+    padding: 11px 10px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.company-focus-item span {
+    color: #c75b03;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   DIRECTOR PROFILE AND MISSION CARD
+========================================== */
+
+.Director-mission-card {
+    background: linear-gradient(145deg, #fff7ed, #ffffff 70%);
+    border-top: 5px solid #d97706;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    min-width: 0;
+    padding: 25px;
+}
+
+.director-profile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.Director-photo {
+    width: 100%;
+    max-width: 430px;
+    height: 340px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 4px solid white;
+    border-radius: 14px;
+    background: #f1f5f9;
+    box-shadow: 0 5px 18px #00000018;
+}
+
+.Director-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.director-person-name {
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: #102b4e;
+    padding: 12px;
+    background: #fff7ed;
+    border: 1px solid #f1dfcf;
+    border-radius: 8px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   MISSION SECTION
+========================================== */
+
+.mission-content {
+    width: 100%;
+    border-top: 1px solid #f0dfd0;
+    padding-top: 20px;
+    text-align: left;
+}
+
+.mission-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.mission-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #ffedd5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.mission-content h3 {
+    margin: 0;
+    color: #9a3412;
+}
+
+.mission-content p {
+    color: #475569;
+    line-height: 1.8;
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.mission-points {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mission-points li {
+    padding: 8px 0;
+    color: #334155;
+    line-height: 1.5;
+    border-bottom: 1px solid #f1e5d8;
+    font-size: 14px;
+}
+
+.mission-points li:last-child { border-bottom: 0; }
+
+.mission-points li::before {
+    content: "✓";
+    color: #d97706;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+/* ==========================================
+   COMPANY SHOWCASE
+========================================== */
+
+.company-showcase {
+    display: grid;
+    grid-template-columns: .85fr 1.5fr;
+    gap: 22px;
+    align-items: stretch;
+    margin-bottom: 25px;
+}
+
+.company-image-card,
+.company-map {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.company-image-card h3,
+.company-map > h3 {
+    color: #334155;
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.company-about-image {
+    width: 100%;
+    flex: 1;
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.company-about-image a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.company-about-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.image-caption {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 12px;
+}
+
+.map-container {
+    position: relative;
+    width: 100%;
+    flex: 1;
+}
+
+.map-frame {
+    width: 100%;
+    height: 450px;
+    min-height: 340px;
+    border: 0;
+    border-radius: 10px;
+    display: block;
+}
+
+.map-company-details {
+    background: #fff7ed;
+    padding: 14px 16px;
+    border-radius: 9px;
+    margin-top: 13px;
+    border-left: 4px solid #c75b03;
+}
+
+.map-company-details h3 {
+    color: #c75b03;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.map-company-details p {
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.6;
+    margin: 5px 0;
+}
+
+.map-company-details a {
+    color: #c75b03;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.map-link {
+    display: inline-block;
+    padding: 11px 16px;
+    border-radius: 7px;
+    background: #c75b03;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* ==========================================
+   ACTIVITY HISTORY PAGE
+========================================== */
+
+.activity-history-intro {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.activity-history-intro .page-heading {
+    margin: 0;
+    flex: 1;
+    min-width: 260px;
+}
+
+.activity-history-note {
+    padding: 10px 14px;
+    border: 1px solid #fed7aa;
+    border-radius: 9px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* ==========================================
+   WEBSITE LOGIN HISTORY
+========================================== */
+
+.visit-summary-panel {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #ea580c;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.visit-summary-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.visit-summary-heading h3 {
+    color: #1e293b;
+    font-size: 20px;
+}
+
+.visit-summary-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.visit-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.visit-summary-card {
+    padding: 19px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.visit-summary-card .visit-icon {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.visit-summary-card h2 {
+    color: #c2410c;
+    font-size: 29px;
+    margin-bottom: 6px;
+}
+
+.visit-summary-card p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.visit-table-heading {
+    color: #334155;
+    font-size: 16px;
+    margin: 8px 0 13px;
+}
+
+.visit-table {
+    min-width: 650px;
+}
+
+.visit-table th {
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.visit-table td { font-size: 14px; }
+
+.visit-employee-name {
+    color: #172033;
+    font-weight: bold;
+}
+
+.visit-count-today {
+    color: #15803d;
+    font-weight: bold;
+}
+
+.visit-count-total {
+    color: #1d4ed8;
+    font-weight: bold;
+}
+
+.visit-summary-message {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* ==========================================
+   ACTIVITY HEADINGS AND CSV BUTTONS
+========================================== */
+
+.history-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.csv-export-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 7px;
+    background: #15803d;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.csv-export-button:hover {
+    background: #166534;
+}
+
+.csv-export-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.visit-summary-heading-main {
+    flex: 1;
+    min-width: 230px;
+}
+
+.visit-table-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 8px 0 13px;
+}
+
+.visit-table-heading-row .visit-table-heading {
+    margin: 0;
+}
+
+/* ==========================================
+   INVENTORY AND IMAGE ACTIVITY PANELS
+========================================== */
+
+.activity-unified-panel {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid #7c3aed;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #00000008;
+}
+
+.activity-unified-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.activity-unified-heading h3 {
+    font-size: 20px;
+    color: #1e293b;
+}
+
+.activity-unified-description {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 17px;
+}
+
+.activity-unified-count {
+    min-width: 35px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #ede9fe;
+    color: #5b21b6;
+    font-weight: bold;
+    text-align: center;
+    font-size: 13px;
+}
+
+.activity-unified-table {
+    min-width: 1050px;
+}
+
+.activity-unified-table th {
+    background: #f5f3ff;
+    color: #4c1d95;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+
+.activity-unified-table td {
+    font-size: 13px;
+    line-height: 1.6;
+    vertical-align: top;
+    color: #334155;
+}
+
+.activity-unified-table tbody tr:hover {
+    background: #faf9ff;
+}
+
+.activity-date {
+    white-space: nowrap;
+    color: #64748b;
+}
+
+.activity-employee {
+    color: #172033;
+    font-weight: bold;
+}
+
+.activity-item-name {
+    font-weight: bold;
+    color: #172033;
+}
+
+.activity-action-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.activity-action-pill.inward { color: #166534; background: #dcfce7; }
+.activity-action-pill.outward { color: #991b1b; background: #fee2e2; }
+.activity-action-pill.created { color: #1d4ed8; background: #dbeafe; }
+.activity-action-pill.updated { color: #92400e; background: #fef3c7; }
+.activity-action-pill.deleted { color: #991b1b; background: #fee2e2; }
+.activity-action-pill.image-change { color: #1e40af; background: #dbeafe; }
+
+.activity-change-details {
+    min-width: 180px;
+    max-width: 380px;
+    overflow-wrap: anywhere;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.activity-change-details strong { color: #334155; }
+.activity-change-line { margin-bottom: 5px; }
+
+.activity-quantity-inward {
+    color: #15803d;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.activity-quantity-outward {
+    color: #dc2626;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.activity-stock-balance {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.activity-empty-cell {
+    text-align: center !important;
+    padding: 28px !important;
+    color: #94a3b8 !important;
+}
+
+.activity-history-message {
+    margin: 0 0 15px;
+    font-size: 13px;
+}
+
+.image-history-panel { border-top-color: #0284c7; }
+
+.image-history-count {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.image-history-table th {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.image-history-table tbody tr:hover {
+    background: #f0f9ff;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1250px) {
+    .header-content {
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .logo img { width: 165px; }
+
+    .menu-area {
+        grid-column: 1 / -1;
+        width: 100%;
+        align-items: flex-end;
+    }
+
+    .navigation { width: 100%; }
+    .nav-title { text-align: right; }
+
+    .nav-links {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 850px) {
+    .company-layout,
+    .company-showcase {
+        grid-template-columns: 1fr;
+    }
+
+    .company-detail-list,
+    .company-focus {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .Director-photo {
+        max-width: 430px;
+        height: 340px;
+    }
+
+    .company-about-image,
+    .company-about-image img {
+        min-height: 280px;
+    }
+
+    .map-frame {
+        height: 400px;
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 650px) {
+    .header { padding: 15px; }
+
+    .header-content {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .brand {
+        flex-basis: 100%;
+        order: 2;
+    }
+
+    .logo { order: 1; }
+
+    .brand h1 { font-size: 23px; }
+    .brand p:first-of-type { font-size: 21px; }
+    .brand p:last-of-type { font-size: 17px; }
+
+    .menu-area {
+        order: 3;
+        width: 100%;
+        align-items: flex-end;
+    }
+
+    .navigation { width: 100%; }
+    .nav-title { text-align: right; }
+
+    .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 5px;
+    }
+
+    .nav-btn {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .nav-utility { justify-content: flex-end; }
+
+    .Director-mission-card {
+        padding: 18px;
+        gap: 18px;
+    }
+
+    .director-profile {
+        width: 100%;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .Director-photo {
+        width: 100%;
+        max-width: 100%;
+        height: 280px;
+        margin: 0 auto;
+    }
+
+    .director-person-name {
+        width: 100%;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .mission-content {
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .content { padding: 13px; }
+
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .map-frame {
+        height: 320px;
+        min-height: 320px;
+    }
+
+    .dashboard-banner { aspect-ratio: 4 / 3; }
+
+    .company-about-image,
+    .company-about-image img {
+        min-height: 220px;
+    }
+
+    .map-actions { flex-direction: column; }
+
+    .company-detail-list,
+    .company-focus,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .map-link { text-align: center; }
+
+    .stock-heading-row { align-items: flex-start; }
+    .add-part-button { width: auto; }
+    .parts-heading-row { align-items: flex-start; }
+
+    .visit-summary-cards { grid-template-columns: 1fr; }
+
+    .activity-history-intro { align-items: stretch; }
+    .activity-history-note { width: 100%; }
+
+    .history-heading-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .history-heading-actions .csv-export-button {
+        width: 100%;
+    }
+
+    .visit-table-heading-row {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 400px) {
+    .dashboard-cards { grid-template-columns: 1fr; }
+
+    .nav-btn {
+        font-size: 13px;
+        padding: 9px;
+    }
+
+    .admin-label {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+
+    .logout-btn {
+        font-size: 13px;
+        padding: 9px 10px;
+    }
+
+    .Director-photo { height: 250px; }
+
+    .director-person-name {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    .add-part-button { width: 100%; }
+
+    .parts-heading-row .btn { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="header-content">
+
+        <div class="logo">
+            <img
+                src="https://www.paccoautomation.com/assets/frontend/images/footer-logo.png"
+                alt="PACCO Automation Logo"
+            >
+        </div>
+
+        <div class="brand">
+            <h1>Stock Inventory Management System</h1>
+            <p>PACCO Automation India Pvt. Ltd.</p>
+            <p>Warehouse Stock Management</p>
+        </div>
+
+        <div class="menu-area">
+            <div class="nav-title">MAIN MENU</div>
+
+            <nav class="navigation">
+
+                <div class="nav-links">
+                    <button
+                        class="nav-btn active"
+                        onclick="showPage('dashboard',this)"
+                    >🏠 Dashboard</button>
+
+                    <button
+                        class="nav-btn"
+                        onclick="showPage('stock',this)"
+                    >📦 Stock</button>
+
+                    <button
+                        class="nav-btn"
+                        onclick="showPage('transactions',this)"
+                    >🔄 Transactions</button>
+
+                    {% if request.user.is_staff %}
+                    <button
+                        class="nav-btn"
+                        onclick="showPage('activityHistory',this)"
+                    >📋 Activity History</button>
+                    {% endif %}
+
+                    <button
+                        class="nav-btn"
+                        onclick="showPage('company',this)"
+                    >🏢 About Company</button>
+                </div>
+
+                <div class="nav-utility">
+                    <span class="admin-label">
+                        <span class="online-dot"></span>
+                        {{ request.user.username|title }}
+                    </span>
+
+                    <form
+                        method="POST"
+                        action="{% url 'logout' %}"
+                        class="logout-form"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="nav-btn logout-btn">
+                            🚪 Logout
+                        </button>
+                    </form>
+                </div>
+
+            </nav>
+        </div>
+
+    </div>
+</header>
+
+
+<main class="content">
+
+<!-- ==========================================
+     DASHBOARD
+========================================== -->
+
+<section class="page active" id="dashboard">
+
+    <div class="page-heading">
+        <h2>Welcome to PACCO Automation 👋</h2>
+        <p>
+            Monitor machines, spare parts, stock availability
+            and warehouse activities.
+        </p>
+    </div>
+
+    <div class="dashboard-banner">
+        <div class="banner-slideshow">
+            <img
+                src="https://www.paccoautomation.com/assets/frontend/images/slider/20240621134620img1.jpg"
+                alt="PACCO Automation Image 1"
+            >
+            <img
+                src="https://www.paccoautomation.com/assets/frontend/images/slider/20240626083954slider.jpg"
+                alt="PACCO Automation Image 2"
+            >
+            <img
+                src="https://www.paccoautomation.com/assets/frontend/images/slider/20240621134654img1.jpg"
+                alt="PACCO Automation Image 3"
+            >
+            <img
+                src="https://www.paccoautomation.com/assets/frontend/images/slider/20240621134719img1.jpg"
+                alt="PACCO Automation Image 4"
+            >
+        </div>
+    </div>
+
+    <div class="dashboard-cards">
+
+        <div
+            class="stat-card blue"
+            role="button"
+            tabindex="0"
+            onclick="openDashboardMachines()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardMachines()}"
+        >
+            <div class="stat-icon">⚙️</div>
+            <p>Total Machines</p>
+            <h2 id="totalMachines">0</h2>
+        </div>
+
+        <div
+            class="stat-card green"
+            role="button"
+            tabindex="0"
+            onclick="openDashboardProducts('all')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardProducts('all')}"
+        >
+            <div class="stat-icon">📦</div>
+            <p>Total Spare Parts</p>
+            <h2 id="totalProducts">0</h2>
+        </div>
+
+        <div
+            class="stat-card purple"
+            role="button"
+            tabindex="0"
+            onclick="openDashboardProducts('available')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardProducts('available')}"
+        >
+            <div class="stat-icon">📊</div>
+            <p>Available Stock</p>
+            <h2 id="availableStock">0</h2>
+        </div>
+
+        <div
+            class="stat-card orange"
+            role="button"
+            tabindex="0"
+            onclick="openDashboardProducts('low')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardProducts('low')}"
+        >
+            <div class="stat-icon">⚠️</div>
+            <p>Low Stock Products</p>
+            <h2 id="lowStockCount">0</h2>
+        </div>
+
+        <div
+            class="stat-card red"
+            role="button"
+            tabindex="0"
+            onclick="openDashboardTransactions('outward')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardTransactions('outward')}"
+        >
+            <div class="stat-icon">📤</div>
+            <p>Total Stock Outward</p>
+            <h2 id="totalOutward">0</h2>
+        </div>
+
+        <div
+            class="stat-card pink"
+            role="button"
+            tabindex="0"
+            onclick="openDashboardTransactions('inward')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardTransactions('inward')}"
+        >
+            <div class="stat-icon">📥</div>
+            <p>Total Stock Inward</p>
+            <h2 id="totalInward">0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h3>📋 Recent Transactions</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Machine</th>
+                        <th>Product</th>
+                        <th>Transaction Type</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTransactions"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     STOCK MANAGEMENT
+========================================== -->
+
+<section class="page" id="stock">
+
+    <div id="machineView">
+
+        <div class="stock-heading-row">
+            <div class="page-heading">
+                <h2>Stock Management</h2>
+                <p>
+                    Select a machine below to view its existing
+                    spare parts inventory.
+                </p>
+            </div>
+
+            <button
+                class="btn add-part-button"
+                type="button"
+                onclick="toggleAddMachineForm()"
+            >＋ Add Machine</button>
+        </div>
+
+        <div class="panel add-part-panel" id="addMachinePanel" hidden>
+            <h3 id="machineFormTitle">➕ Add New Machine</h3>
+
+            <form id="addMachineForm">
+                <input type="hidden" id="editingMachineId">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="newMachineName">Machine Name *</label>
+                        <input
+                            type="text"
+                            id="newMachineName"
+                            placeholder="Enter machine name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newMachineDescription">Description *</label>
+                        <textarea
+                            id="newMachineDescription"
+                            rows="3"
+                            placeholder="Enter machine description"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newMachineImage">Machine Image</label>
+                        <input
+                            type="file"
+                            id="newMachineImage"
+                            accept="image/*"
+                        >
+                        <p class="form-note">
+                            Upload a machine photo. Supported formats:
+                            JPG, PNG and WEBP.
+                        </p>
+                    </div>
+
+                    <div
+                        class="form-group"
+                        id="machineCurrentImageArea"
+                        hidden
+                    >
+                        <label>Current Machine Image</label>
+
+                        <div class="machine-image-preview">
+                            <img
+                                id="machineCurrentImage"
+                                src=""
+                                alt="Current Machine Image"
+                            >
+                        </div>
+
+                        <label
+                            class="machine-image-remove-option"
+                            for="removeMachineImage"
+                        >
+                            <input
+                                type="checkbox"
+                                id="removeMachineImage"
+                            >
+                            Remove current machine image
+                        </label>
+
+                        <p class="form-note">
+                            Select this option and save to remove
+                            the existing machine image.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button
+                        type="submit"
+                        class="btn btn-green"
+                        id="machineSaveButton"
+                    >💾 Save Machine</button>
+
+                    <button
+                        type="button"
+                        class="btn btn-gray"
+                        onclick="closeAddMachineForm()"
+                    >Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel">
+            <h3>⚙️ Machines</h3>
+            <div class="machine-grid" id="machineGrid"></div>
+        </div>
+
+    </div>
+
+
+    <div id="partsView" hidden>
+
+        <button
+            class="btn btn-gray back-button"
+            type="button"
+            onclick="backToMachines()"
+        >← Back to Machines</button>
+
+        <div class="parts-heading-row">
+            <div class="page-heading">
+                <h2 id="selectedMachineTitle">Machine Spare Parts</h2>
+                <p
+                    id="selectedMachineDescription"
+                    class="machine-description"
+                ></p>
+            </div>
+
+            <button
+                class="btn btn-green"
+                type="button"
+                onclick="toggleAddSparePartForm()"
+            >＋ Add Spare Part</button>
+        </div>
+
+        <div
+            class="panel edit-form-panel"
+            id="sparePartFormPanel"
+            hidden
+        >
+            <h3 id="sparePartFormTitle">➕ Add New Spare Part</h3>
+
+            <form id="sparePartForm">
+                <input type="hidden" id="editingProductId">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="sparePartName">Product Name *</label>
+                        <input
+                            type="text"
+                            id="sparePartName"
+                            placeholder="Enter spare part name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartSKU">SKU *</label>
+                        <input
+                            type="text"
+                            id="sparePartSKU"
+                            placeholder="Enter SKU / Product Code"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartSpecification">Specification</label>
+                        <input
+                            type="text"
+                            id="sparePartSpecification"
+                            placeholder="Enter specification"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartRack">Rack Number</label>
+                        <input
+                            type="text"
+                            id="sparePartRack"
+                            placeholder="Enter rack number"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartShelf">Shelf Number</label>
+                        <input
+                            type="text"
+                            id="sparePartShelf"
+                            placeholder="Enter shelf number"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartBin">Bin Location</label>
+                        <input
+                            type="text"
+                            id="sparePartBin"
+                            placeholder="Enter bin location"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartPrice">Price (₹)</label>
+                        <input
+                            type="number"
+                            id="sparePartPrice"
+                            min="0"
+                            step="0.01"
+                            placeholder="Enter price"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartQuantity">Quantity *</label>
+                        <input
+                            type="number"
+                            id="sparePartQuantity"
+                            min="0"
+                            step="1"
+                            placeholder="Enter quantity"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartMinimum">
+                            Minimum Stock Alert Level
+                        </label>
+                        <input
+                            type="number"
+                            id="sparePartMinimum"
+                            min="0"
+                            step="1"
+                            placeholder="Enter minimum quantity"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sparePartImage">Spare Part Image</label>
+                        <input
+                            type="file"
+                            id="sparePartImage"
+                            accept="image/*"
+                        >
+                        <p class="form-note">
+                            Upload a spare-part photo (JPG, PNG or WEBP).
+                            Select another image to replace the existing one.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button
+                        type="submit"
+                        class="btn btn-green"
+                        id="saveSparePartButton"
+                    >💾 Save Spare Part</button>
+
+                    <button
+                        type="button"
+                        class="btn btn-gray"
+                        onclick="closeSparePartForm()"
+                    >Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="stock-toolbar">
+                <h3 id="partsListTitle">📦 Spare Parts List</h3>
+
+                <button
+                    class="btn btn-green"
+                    type="button"
+                    onclick="exportProductsCSV()"
+                >⬇ Export CSV</button>
+            </div>
+
+            <input
+                class="search-box"
+                id="productSearch"
+                placeholder="🔍 Search product or SKU..."
+            >
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>SKU</th>
+                            <th>Specification</th>
+                            <th>Rack</th>
+                            <th>Shelf</th>
+                            <th>Bin</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     TRANSACTIONS
+========================================== -->
+
+<section class="page" id="transactions">
+
+    <div class="page-heading">
+        <h2>Stock Transactions</h2>
+        <p>
+            Record spare parts received and dispatched
+            from the warehouse.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h3>🔄 Record Stock Transaction</h3>
+
+        <form id="transactionForm">
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="transactionMachine">Select Machine</label>
+                    <select id="transactionMachine" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionProduct">Select Spare Part</label>
+                    <select id="transactionProduct" required>
+                        <option value="">Select Spare Part</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionType">Transaction Type</label>
+                    <select id="transactionType" required>
+                        <option value="Inward">Stock Inward</option>
+                        <option value="Outward">Stock Outward</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionQuantity">Quantity</label>
+                    <input
+                        id="transactionQuantity"
+                        type="number"
+                        min="1"
+                        step="1"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <button class="btn btn-green" type="submit">
+                Save Transaction
+            </button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>📋 Transaction History</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Machine</th>
+                        <th>Product Name</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     ACTIVITY HISTORY
+========================================== -->
+
+<section class="page" id="activityHistory">
+
+    <div class="activity-history-intro">
+        <div class="page-heading">
+            <h2>📋 Activity History</h2>
+            <p>
+                Monitor employee logins, stock movements, images,
+                spare parts and PACCO machine changes.
+            </p>
+        </div>
+
+        <div class="activity-history-note">
+            🔒 Employee Activity Monitoring
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         USER LOGIN HISTORY
+    ========================================== -->
+
+    <div class="visit-summary-panel">
+
+        <div class="visit-summary-heading">
+
+            <div class="visit-summary-heading-main">
+                <h3>🔐 User Login History</h3>
+                <p>
+                    View every successful employee login with
+                    user ID, username, date and time.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="csv-export-button"
+                id="exportLoginHistoryCSV"
+            >
+                ⬇ CSV Export
+            </button>
+
+        </div>
+
+
+        <div class="visit-summary-cards">
+
+            <div class="visit-summary-card">
+                <div class="visit-icon">🔐</div>
+                <h2 id="todayLoginTotal">0</h2>
+                <p>Total Logins Today</p>
+            </div>
+
+            <div class="visit-summary-card">
+                <div class="visit-icon">👥</div>
+                <h2 id="todayLoginEmployeeCount">0</h2>
+                <p>Employees Logged In Today</p>
+            </div>
+
+            <div class="visit-summary-card">
+                <div class="visit-icon">📊</div>
+                <h2 id="allTimeLoginTotal">0</h2>
+                <p>All-Time Successful Logins</p>
+            </div>
+
+        </div>
+
+
+        <div class="visit-table-heading-row">
+            <h4 class="visit-table-heading">
+                Employee Login Records
+            </h4>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="visit-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>User ID</th>
+                        <th>Username</th>
+                        <th>Login Date</th>
+                        <th>Login Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="visitEmployeeTableBody">
+                    <tr>
+                        <td colspan="5" class="activity-empty-cell">
+                            Loading login history...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p
+            id="visitSummaryMessage"
+            class="visit-summary-message"
+            aria-live="polite"
+        >
+            Login records will appear here.
+        </p>
+
+    </div>
+
+
+    <!-- ACTIVITY STATUS MESSAGE -->
+
+    <p
+        id="activityHistoryMessage"
+        class="empty activity-history-message"
+        aria-live="polite"
+    >
+        Activity records will appear here.
+    </p>
+
+
+    <!-- ==========================================
+         COMPLETE INVENTORY ACTIVITY HISTORY
+    ========================================== -->
+
+    <div class="activity-unified-panel">
+
+        <div class="activity-unified-heading">
+
+            <h3>📋 Complete Inventory Activity History</h3>
+
+            <div class="history-heading-actions">
+
+                <span
+                    class="activity-unified-count"
+                    id="activityHistoryCount"
+                >0</span>
+
+                <button
+                    type="button"
+                    class="csv-export-button"
+                    id="exportInventoryHistoryCSV"
+                >
+                    ⬇ CSV Export
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="activity-unified-description">
+            View spare-part creation, updates, deletion, stock
+            inward and outward records. Machine activities and
+            image changes are displayed separately.
+        </p>
+
+        <div class="table-wrapper">
+            <table class="activity-unified-table">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Employee</th>
+                        <th>Activity</th>
+                        <th>Item Type</th>
+                        <th>Item Name</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody id="activityHistoryTable">
+                    <tr>
+                        <td colspan="6" class="activity-empty-cell">
+                            Loading inventory activity records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         IMAGE CHANGE HISTORY
+    ========================================== -->
+
+    <div class="activity-unified-panel image-history-panel">
+
+        <div class="activity-unified-heading">
+
+            <h3>🖼️ Image Change History</h3>
+
+            <div class="history-heading-actions">
+
+                <span
+                    class="activity-unified-count image-history-count"
+                    id="imageChangeHistoryCount"
+                >0</span>
+
+                <button
+                    type="button"
+                    class="csv-export-button"
+                    id="exportImageHistoryCSV"
+                >
+                    ⬇ CSV Export
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="activity-unified-description">
+            View images added, removed or replaced for machines
+            and spare parts. Each record shows the employee,
+            item name, image filename and date of the change.
+        </p>
+
+        <div class="table-wrapper">
+            <table class="activity-unified-table image-history-table">
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Employee</th>
+                        <th>Activity</th>
+                        <th>Item Type</th>
+                        <th>Item Name</th>
+                        <th>Image Details</th>
+                    </tr>
+                </thead>
+
+                <tbody id="imageChangeHistoryTable">
+                    <tr>
+                        <td colspan="6" class="activity-empty-cell">
+                            Loading image change records...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ==========================================
+     ABOUT COMPANY
+========================================== -->
+
+<section class="page" id="company">
+
+    <div class="company-layout">
+
+        <div class="company-information">
+
+            <h3>🏢 Company Information</h3>
+
+            <div class="company-detail-list">
+
+                <div class="company-detail">
+                    <span class="company-detail-label">Company Name</span>
+                    <span class="company-detail-value">
+                        PACCO Automation India Pvt. Ltd.
+                    </span>
+                </div>
+
+                <div class="company-detail">
+                    <span class="company-detail-label">Email Address</span>
+                    <span class="company-detail-value">
+                        <a href="mailto:paccoautomation@gmail.com">
+                            paccoautomation@gmail.com
+                        </a>
+                    </span>
+                </div>
+
+                <div class="company-detail">
+                    <span class="company-detail-label">Phone Number</span>
+                    <span class="company-detail-value">
+                        <a href="tel:+919843313306">+91 98433 13306</a>
+                        /
+                        <a href="tel:+919843313307">+91 98433 13307</a>
+                    </span>
+                </div>
+
+                <div class="company-detail">
+                    <span class="company-detail-label">Website</span>
+                    <span class="company-detail-value">
+                        <a
+                            href="https://www.paccoautomation.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >www.paccoautomation.com ↗</a>
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="company-intro">
+
+                <h4>About PACCO Automation</h4>
+
+                <p>
+                    PACCO Automation India Pvt. Ltd. is an industrial
+                    automation and packaging solutions company based in
+                    Coimbatore, Tamil Nadu. The company focuses on
+                    providing reliable machinery and practical solutions
+                    that support modern packaging and industrial operations.
+                </p>
+
+                <p>
+                    With a focus on quality, performance and customer
+                    satisfaction, PACCO Automation aims to help businesses
+                    improve productivity, maintain consistent packaging
+                    quality and make day-to-day operations more efficient
+                    through dependable equipment and automation solutions.
+                </p>
+
+                <p>
+                    The company believes in practical engineering,
+                    reliable machine performance, responsive support
+                    and continuous improvement to build long-term
+                    relationships with its customers.
+                </p>
+
+                <h4 style="margin-top:17px;font-size:15px;">
+                    Our Areas of Focus
+                </h4>
+
+                <div class="company-focus">
+                    <div class="company-focus-item"><span>✓</span>Industrial Automation</div>
+                    <div class="company-focus-item"><span>✓</span>Packaging Machinery</div>
+                    <div class="company-focus-item"><span>✓</span>Reliable Performance</div>
+                    <div class="company-focus-item"><span>✓</span>Quality &amp; Support</div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="Director-mission-card">
+
+            <div class="director-profile">
+                <div class="Director-photo">
+                    <img
+                        id="DirectorImage"
+                        src="{% static 'inventory/images/director.jpeg' %}"
+                        alt="PACCO Automation Director"
+                    >
+                </div>
+
+                <p class="director-person-name">
+                    Director: Mr. M. MUTHUKUMARASAMY
+                </p>
+            </div>
+
+            <div class="mission-content">
+
+                <div class="mission-heading">
+                    <div class="mission-icon">🎯</div>
+                    <h3>Our Mission</h3>
+                </div>
+
+                <p>
+                    Our mission is to provide reliable packaging machinery
+                    and practical automation solutions that help businesses
+                    improve productivity, maintain consistent quality and
+                    operate efficiently. We are committed to understanding
+                    customer needs, delivering dependable equipment and
+                    providing responsive support that builds long-term trust.
+                </p>
+
+                <ul class="mission-points">
+                    <li>Deliver reliable, quality-focused packaging machinery.</li>
+                    <li>Improve packaging efficiency and productivity.</li>
+                    <li>Provide practical, cost-effective solutions.</li>
+                    <li>
+                        Build lasting relationships through customer support
+                        and continuous improvement.
+                    </li>
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="company-showcase">
+
+        <div class="company-image-card">
+
+            <h3>🏭 Our Company</h3>
+
+            <div class="company-about-image">
+                <a
+                    href="https://www.paccoautomation.com/assets/frontend/images/about/home-2.webp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <img
+                        src="https://www.paccoautomation.com/assets/frontend/images/about/home-2.webp"
+                        alt="PACCO Automation Company"
+                    >
+                </a>
+            </div>
+
+            <p class="image-caption">
+                PACCO Automation India Pvt. Ltd.
+            </p>
+
+        </div>
+
+
+        <div class="company-map">
+
+            <h3>📍 Our Company Location</h3>
+
+            <div class="map-container">
+                <iframe
+                    class="map-frame"
+                    title="PACCO Automation India Pvt. Ltd. - Company Location"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3915.68934285964!2d76.97316057498219!3d11.061901653863357!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba8f7d433b041f3%3A0xa0a8521d9ef507ff!2sPACCO%20AUTOMATION%20INDIA%20PVT%20LTD%20(stretch%20wrapping%20machine)!5e0!3m2!1sen!2sin!4v1798384364643!5m2!1sen!2sin"
+                    loading="lazy"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"
+                ></iframe>
+            </div>
+
+            <div class="map-company-details">
+                <h3>🏢 PACCO Automation</h3>
+
+                <p>
+                    <strong>Company:</strong>
+                    PACCO Automation India Pvt. Ltd.
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    Coimbatore, Tamil Nadu, India
+                </p>
+
+                <p>
+                    <strong>Address:</strong>
+                    21, Lakshven, Sri Raghava Garden, Gandhi Nagar,
+                    Chinnavedampatti, Coimbatore - 641049,
+                    Tamil Nadu, India
+                </p>
+
+                <p>
+                    <strong>Google Maps:</strong>
+                    <a
+                        href="https://www.google.com/maps/search/?api=1&query=11.061901653863364%2C76.97316057498223"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >View Exact Company Location ↗</a>
+                </p>
+            </div>
+
+            <div class="map-actions">
+                <a
+                    class="map-link"
+                    href="https://www.google.com/maps/search/?api=1&query=11.061901653863364%2C76.97316057498223"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >📍 Open PACCO Location on Google Maps</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+<script src="{% static 'inventory/frontend-api-v2-fixed.js' %}"></script>
+
+</body>
+</html>

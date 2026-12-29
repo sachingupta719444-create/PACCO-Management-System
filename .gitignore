@@ -1,0 +1,45 @@
+﻿# Python generated files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Database backups and local databases
+backups/
+*.sql
+*.sqlite3
+*.sqlite
+*.db
+*.bak
+*.dump
+
+# Uploaded images and documents
+media/
+
+# VS Code local settings
+.vscode/
+
+# Generated files
+staticfiles/
+*.log
+.pytest_cache/
+
+# Pending company image approval
+inventory/static/inventory/images/director.jpeg
+
+# Company inventory data - keep local until approved
+inventory/initial_pacco_data.py
+inventory/management/commands/seed_pacco.py
+inventory/management/commands/import_pacco_initial_inventory.py
+
+# Old documentation and backup template
+README_SETUP.txt
+inventory/templates/inventory/index_backup.html
