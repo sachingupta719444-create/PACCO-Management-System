@@ -18,7 +18,7 @@ if not SECRET_KEY:
         "Set it in the environment before starting Django."
     )
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 
 ALLOWED_HOSTS = [
     "127.0.0.1",
@@ -41,6 +41,8 @@ RAILWAY_PUBLIC_DOMAIN = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
 
 if RAILWAY_PUBLIC_DOMAIN:
     ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
+    # Host header used by Railway deployment health checks.
+    ALLOWED_HOSTS.append("healthcheck.railway.app")
     CSRF_TRUSTED_ORIGINS.append(
         f"https://{RAILWAY_PUBLIC_DOMAIN}"
     )
@@ -55,6 +57,7 @@ SECURE_PROXY_SSL_HEADER = (
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
 # ==========================================
 # CORS CONFIGURATION
 # ==========================================
@@ -190,7 +193,7 @@ STORAGES = {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": "pacco_backend.storage.PACCOStaticFilesStorage",
     },
 }
 
@@ -232,7 +235,33 @@ SESSION_SAVE_EVERY_REQUEST = True
 # ==========================================
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+# A Railway volume, when attached, keeps uploaded images across deployments.
+MEDIA_ROOT = (
+    os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+    or BASE_DIR / "media"
+)
+
+
+# ==========================================
+# LOGGING
+# ==========================================
+
+# Print errors to the console so they appear in Railway logs.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 
 # ==========================================

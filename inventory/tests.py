@@ -1,9 +1,12 @@
 from io import StringIO
 from pathlib import Path
+from unittest import skipUnless
 from tempfile import NamedTemporaryFile
 
-from django.core.management import call_command
-from django.test import TransactionTestCase
+from django.contrib.auth.models import User
+from django.contrib.staticfiles.storage import staticfiles_storage
+from django.core.management import call_command, get_commands
+from django.test import TransactionTestCase, override_settings
 from rest_framework.test import APITestCase
 from rest_framework import status
 
@@ -12,6 +15,8 @@ from .models import Machine, Product
 
 class InventoryApiTests(APITestCase):
     def setUp(self):
+        user = User.objects.create_superuser("tester", password="test-only")
+        self.client.force_login(user)
         self.machine = Machine.objects.create(code="FR900", name="FR-900")
         self.product = Product.objects.create(
             sku="PAC-001", name="Middle Gear", machine=self.machine, quantity=10, minimum=3
@@ -68,7 +73,7 @@ class InventoryApiTests(APITestCase):
         self.assertEqual(home.status_code, status.HTTP_200_OK)
         self.assertEqual(home.charset, "utf-8")
         self.assertIn("🏠 Dashboard", home.content.decode("utf-8"))
-        self.assertIn("frontend-api-v2.js", home.content.decode("utf-8"))
+        self.assertIn("inventory/frontend-api-v2-fixed", home.content.decode("utf-8"))
 
         machine = Machine.objects.create(code="UTF8", name="Machine ✓")
         response = self.client.get("/api/machines/")
@@ -77,6 +82,23 @@ class InventoryApiTests(APITestCase):
         self.assertIn("Machine ✓", response.content.decode("utf-8"))
 
 
+class AccessTests(APITestCase):
+    def test_signed_out_visitors_are_blocked(self):
+        self.assertEqual(self.client.get("/").status_code, 302)
+        self.assertEqual(self.client.get("/media/products/a.png").status_code, 302)
+        self.assertEqual(self.client.get("/api/products/").status_code, 403)
+
+    @override_settings(DEBUG=False)
+    def test_missing_static_file_does_not_break_pages(self):
+        url = staticfiles_storage.url("inventory/images/not-there.jpeg")
+        self.assertTrue(url.endswith("not-there.jpeg"))
+
+
+# The import command holds company data and is not in the repository.
+@skipUnless(
+    "import_pacco_initial_inventory" in get_commands(),
+    "initial import command is not available",
+)
 class InitialImportCommandTests(TransactionTestCase):
     def test_preview_then_guarded_import(self):
         preview = StringIO()

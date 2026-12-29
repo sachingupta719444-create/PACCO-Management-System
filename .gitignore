@@ -32,9 +32,6 @@ staticfiles/
 *.log
 .pytest_cache/
 
-# Pending company image approval
-inventory/static/inventory/images/director.jpeg
-
 # Company inventory data - keep local until approved
 inventory/initial_pacco_data.py
 inventory/management/commands/seed_pacco.py

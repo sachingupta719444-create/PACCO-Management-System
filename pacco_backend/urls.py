@@ -1,6 +1,4 @@
 
-import os
-
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.contrib import admin
 from django.urls import path, include, re_path
@@ -118,20 +116,14 @@ urlpatterns = [
 # MEDIA FILE CONFIGURATION
 # ==========================================
 
-# Temporary media serving for Cloudflare testing.
+# Uploaded images are visible to signed-in users only.
 
-SERVE_MEDIA = (
-    settings.DEBUG
-    or os.environ.get("DJANGO_SERVE_MEDIA", "0") == "1"
-)
-
-if SERVE_MEDIA:
-    urlpatterns += [
-        re_path(
-            r"^media/(?P<path>.*)$",
-            serve,
-            {
-                "document_root": settings.MEDIA_ROOT,
-            },
-        ),
-    ]
+urlpatterns += [
+    re_path(
+        r"^media/(?P<path>.*)$",
+        login_required(serve),
+        {
+            "document_root": settings.MEDIA_ROOT,
+        },
+    ),
+]
