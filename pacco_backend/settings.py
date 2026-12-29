@@ -34,8 +34,16 @@ ALLOWED_HOSTS = [
 
 CSRF_TRUSTED_ORIGINS = [
     "https://representatives-moderators-together-generate.trycloudflare.com",
-
 ]
+
+# Allow Railway's generated HTTPS domain
+RAILWAY_PUBLIC_DOMAIN = os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+
+if RAILWAY_PUBLIC_DOMAIN:
+    ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
+    CSRF_TRUSTED_ORIGINS.append(
+        f"https://{RAILWAY_PUBLIC_DOMAIN}"
+    )
 
 # Trust the original HTTPS protocol forwarded by Cloudflare.
 SECURE_PROXY_SSL_HEADER = (
@@ -47,8 +55,6 @@ SECURE_PROXY_SSL_HEADER = (
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-
-
 # ==========================================
 # CORS CONFIGURATION
 # ==========================================
@@ -88,6 +94,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "pacco_backend.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -175,11 +182,19 @@ USE_TZ = True
 # STATIC FILES
 # ==========================================
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-
 # ==========================================
 # DJANGO REST FRAMEWORK
 # ==========================================
