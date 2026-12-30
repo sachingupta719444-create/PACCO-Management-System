@@ -758,6 +758,10 @@ function openDashboardProducts(filter = "all") {
 
     selectedMachineId = "all";
 
+    if (el("selectedMachineImage")) {
+        el("selectedMachineImage").hidden = true;
+    }
+
     if (el("machineView")) {
         el("machineView").hidden = true;
     }
@@ -1451,6 +1455,9 @@ function toggleAddSparePartForm() {
 }
 
 function openNewSparePartForm() {
+    el("removeSparePartImageOption").hidden = true;
+    el("removeSparePartImage").checked = false;
+
     const form = el("sparePartForm");
 
     if (!form) return;
@@ -1557,6 +1564,9 @@ function editSparePart(productId) {
     if (el("sparePartImage")) {
         el("sparePartImage").value = "";
     }
+
+    el("removeSparePartImage").checked = false;
+    el("removeSparePartImageOption").hidden = !product.image;
 
     if (el("sparePartQuantity")) {
         el("sparePartQuantity").required =
@@ -1706,6 +1716,14 @@ async function saveSparePart(event) {
         const endpoint = editingId
             ? `/products/${editingId}/`
             : "/products/";
+
+        if (
+            editingId &&
+            !imageFile &&
+            el("removeSparePartImage")?.checked
+        ) {
+            payload.image = null;
+        }
 
         let body = payload;
 

@@ -1,5 +1,6 @@
 from io import BytesIO, StringIO
 from pathlib import Path
+import zipfile
 from unittest import skipUnless
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
@@ -7,13 +8,13 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.management import call_command, get_commands
+from django.core.management import CommandError, call_command, get_commands
 from django.test import TransactionTestCase, override_settings
 from rest_framework.test import APITestCase
 from rest_framework import status
 from PIL import Image
 
-from .models import Machine, Product
+from .models import ActivityLog, Machine, Product
 
 
 class InventoryApiTests(APITestCase):
@@ -168,6 +169,15 @@ class ImagePermissionAndUploadTests(APITestCase):
         self.product.refresh_from_db()
         self.assertFalse(self.product.image)
 
+    def test_replacement_is_returned_and_logged(self):
+        self.client.force_login(self.admin)
+        self.upload()
+        response = self.upload("other.png")
+        self.assertTrue(response.data["image"])
+        actions = list(ActivityLog.objects.values_list("action", flat=True))
+        self.assertIn("Image Replaced", actions)
+        self.assertNotIn("Image Removed", actions)
+
     def test_upload_larger_than_memory_limit(self):
         self.client.force_login(self.admin)
         buffer = BytesIO()
@@ -216,8 +226,32 @@ class ImageImportCommandTests(APITestCase):
             call_command("import_pacco_images", "--commit", "--backup-file", backup.name, stdout=output)
             self.assertIn(expected, output.getvalue())
 
+        with zipfile.ZipFile(Path(settings.BASE_DIR) / "PACCO-Images.zip") as archive:
+            for item in [*Product.objects.all(), *Machine.objects.all()]:
+                key = getattr(item, "sku", None) or item.name.replace("-", "")
+                member = next(n for n in archive.namelist() if key in n)
+                with item.image.open("rb") as stored:
+                    self.assertEqual(stored.read(), archive.read(member))
+
         for product in Product.objects.all():
             self.assertIn(product.sku, product.image.name)
             self.assertEqual(product.quantity, int(product.sku[-3:]))
         for machine in Machine.objects.all():
             self.assertIn(machine.name.replace("-", ""), machine.image.name)
+
+    def test_commit_changes_nothing_if_any_file_fails(self):
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        override = override_settings(MEDIA_ROOT=media.name)
+        override.enable()
+        self.addCleanup(override.disable)
+        machine = Machine.objects.create(code="FR900", name="FR-900")
+        product = Product.objects.create(sku="PAC-001", name="Middle Gear", machine=machine)
+
+        with NamedTemporaryFile(suffix=".sql", delete=False) as backup:
+            backup.write(b"-- test backup\n")
+        self.addCleanup(Path(backup.name).unlink)
+        with self.assertRaises(CommandError):
+            call_command("import_pacco_images", "--commit", "--backup-file", backup.name, stdout=StringIO())
+        product.refresh_from_db()
+        self.assertFalse(product.image)

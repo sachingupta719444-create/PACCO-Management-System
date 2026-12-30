@@ -82,7 +82,7 @@ class MachineSerializer(AdminImageMixin, serializers.ModelSerializer):
                 and old_image.name != updated.image.name
             )
         ):
-            old_image.delete(save=False)
+            old_image.storage.delete(old_image.name)
 
         return updated
 
@@ -168,7 +168,7 @@ class ProductSerializer(AdminImageMixin, serializers.ModelSerializer):
                 and old_image.name != updated.image.name
             )
         ):
-            old_image.delete(save=False)
+            old_image.storage.delete(old_image.name)
 
         return updated
 

@@ -8,6 +8,7 @@ from pathlib import Path, PurePosixPath
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils.text import get_valid_filename
 from PIL import Image
 
@@ -37,7 +38,9 @@ class Command(BaseCommand):
         counts = {"linked": 0, "skipped": 0, "failed": 0}
         machines = list(Machine.objects.all())
         seen = set()
+        plan = []
 
+        # Check every file first, so a bad one stops the run before any write.
         with zipfile.ZipFile(options["archive"]) as archive:
             for entry in sorted(archive.namelist()):
                 path = PurePosixPath(entry)
@@ -61,11 +64,25 @@ class Command(BaseCommand):
                 seen.add((item._meta.label, item.pk))
 
                 data = archive.read(entry)
-                with Image.open(io.BytesIO(data)) as image:
-                    image.verify()
+                try:
+                    with Image.open(io.BytesIO(data)) as image:
+                        image.verify()
+                except Exception as error:
+                    self.report(counts, "failed", label, f"unreadable image: {error}")
+                    continue
 
-                filename = get_valid_filename(path.name)
-                target = item.image.field.generate_filename(item, filename)
+                plan.append((item, label, path.name, data))
+
+        for item in [*machines, *Product.objects.all()]:
+            if (item._meta.label, item.pk) not in seen and not item.image:
+                self.stdout.write(f"MISSING {item}: no photo in the archive")
+
+        if counts["failed"]:
+            raise CommandError(f"Nothing changed: {counts['failed']} file(s) failed. See the lines above.")
+
+        with transaction.atomic():
+            for item, label, original, data in plan:
+                target = item.image.field.generate_filename(item, get_valid_filename(original))
                 current = item.image.name if item.image else ""
                 missing = bool(current) and not item.image.storage.exists(current)
                 # A lost copy of this same image may be restored without --overwrite.
@@ -76,15 +93,14 @@ class Command(BaseCommand):
 
                 if commit:
                     storage = item.image.storage
+                    same = False
                     if storage.exists(target):
                         with storage.open(target) as stored:
                             same = stored.read() == data
-                    else:
-                        same = False
                     name = target if same else storage.save(target, ContentFile(data))
                     # update() changes only the image column.
                     type(item).objects.filter(pk=item.pk).update(image=name)
-                self.report(counts, "linked", label, f"{item.name} <- {path.name}")
+                self.report(counts, "linked", label, f"{item.name} <- {original}")
 
         mode = "COMMITTED" if commit else "DRY RUN (nothing changed)"
         self.stdout.write(f"{mode}: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
