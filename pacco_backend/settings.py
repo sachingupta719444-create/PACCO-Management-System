@@ -24,6 +24,7 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "localhost",
     "testserver",
+    "pacco-management-system.up.railway.app",
     "10.74.82.28",
     "representatives-moderators-together-generate.trycloudflare.com",
 ]
@@ -34,6 +35,7 @@ ALLOWED_HOSTS = [
 
 CSRF_TRUSTED_ORIGINS = [
     "https://representatives-moderators-together-generate.trycloudflare.com",
+    "https://pacco-management-system.up.railway.app",
 ]
 
 # Allow Railway's generated HTTPS domain
