@@ -50,7 +50,11 @@ class Command(BaseCommand):
                 if path.parent.name == "products":
                     match = re.search(r"PAC-\d{3}", path.name)
                     label = match.group() if match else path.name
-                    found = list(Product.objects.filter(sku__iexact=label)) if match else []
+                    normalized_label = re.sub(r"[^A-Z0-9]", "", label.upper())
+                    found = [
+                        product for product in Product.objects.all()
+                        if re.sub(r"[^A-Z0-9]", "", product.sku.upper()) == normalized_label
+                    ] if match else []
                 else:
                     key = next((k for k in MACHINE_KEYS if f"FR{k}" in path.name), None)
                     pattern = re.compile(rf"FR[\s_-]?{key}(?!\d)", re.IGNORECASE)
