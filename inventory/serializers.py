@@ -1,10 +1,42 @@
 
+import copy
+
 from rest_framework import serializers
 from pathlib import Path
 from .models import Machine, Product, StockTransaction, ActivityLog
 
 
-class MachineSerializer(serializers.ModelSerializer):
+def check_image(value):
+    """Limit size and require the extension to match the real image format."""
+    if not value:
+        return value
+    if value.size > 5 * 1024 * 1024:
+        raise serializers.ValidationError("Image size must be 5 MB or less.")
+    formats = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP", ".gif": "GIF"}
+    expected = formats.get(Path(value.name).suffix.lower())
+    detected = getattr(getattr(value, "image", None), "format", None)
+    if not expected or (detected and detected != expected):
+        raise serializers.ValidationError("Use a valid JPG, PNG, WebP, or GIF image.")
+    return value
+
+
+class AdminImageMixin:
+    """Only staff may add, replace or remove inventory images."""
+
+    def validate_image(self, value):
+        return check_image(value)
+
+    def validate(self, attrs):
+        if "image" in attrs or attrs.get("remove_image"):
+            request = self.context.get("request")
+            if not (request and request.user.is_staff):
+                raise serializers.ValidationError(
+                    {"image": "Only administrators can change images."}
+                )
+        return super().validate(attrs)
+
+
+class MachineSerializer(AdminImageMixin, serializers.ModelSerializer):
     spare_part_count = serializers.IntegerField(read_only=True)
     available_quantity = serializers.IntegerField(read_only=True)
 
@@ -23,7 +55,7 @@ class MachineSerializer(serializers.ModelSerializer):
         ]
 
     def to_internal_value(self, data):
-        data = data.copy()
+        data = copy.copy(data)  # deepcopy fails on large uploads
 
         if isinstance(data.get("code"), str):
             data["code"] = data["code"].strip().upper()
@@ -50,12 +82,12 @@ class MachineSerializer(serializers.ModelSerializer):
                 and old_image.name != updated.image.name
             )
         ):
-            old_image.delete(save=False)
+            old_image.storage.delete(old_image.name)
 
         return updated
 
 
-class ProductSerializer(serializers.ModelSerializer):
+class ProductSerializer(AdminImageMixin, serializers.ModelSerializer):
     machine_id = serializers.PrimaryKeyRelatedField(
         source="machine",
         queryset=Machine.objects.all()
@@ -77,7 +109,7 @@ class ProductSerializer(serializers.ModelSerializer):
         ]
 
     def to_internal_value(self, data):
-        data = data.copy()
+        data = copy.copy(data)  # deepcopy fails on large uploads
 
         if isinstance(data.get("sku"), str):
             data["sku"] = data["sku"].strip().upper()
@@ -98,22 +130,6 @@ class ProductSerializer(serializers.ModelSerializer):
             )
         return value
 
-    def validate_image(self, value):
-        if value:
-            if value.size > 5 * 1024 * 1024:
-                raise serializers.ValidationError(
-                    "Image size must be 5 MB or less."
-                )
-
-            if Path(value.name).suffix.lower() not in {
-                ".jpg", ".jpeg", ".png", ".webp", ".gif"
-            }:
-                raise serializers.ValidationError(
-                    "Use a JPG, PNG, WebP, or GIF image."
-                )
-
-        return value
-
     def validate(self, attrs):
         machine = attrs.get("machine")
 
@@ -130,7 +146,7 @@ class ProductSerializer(serializers.ModelSerializer):
                 )
             })
 
-        return attrs
+        return super().validate(attrs)
 
     def create(self, validated_data):
         validated_data.pop("remove_image", None)
@@ -152,7 +168,7 @@ class ProductSerializer(serializers.ModelSerializer):
                 and old_image.name != updated.image.name
             )
         ):
-            old_image.delete(save=False)
+            old_image.storage.delete(old_image.name)
 
         return updated
 
@@ -208,7 +224,7 @@ class StockTransactionSerializer(serializers.ModelSerializer):
 
     # Accept both "type" and "transaction_type"
     def to_internal_value(self, data):
-        data = data.copy()
+        data = copy.copy(data)  # deepcopy fails on large uploads
 
         if not data.get("type") and data.get("transaction_type"):
             data["type"] = data["transaction_type"]
