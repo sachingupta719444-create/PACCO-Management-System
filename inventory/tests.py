@@ -1,14 +1,17 @@
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest import skipUnless
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.staticfiles.storage import staticfiles_storage
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command, get_commands
 from django.test import TransactionTestCase, override_settings
 from rest_framework.test import APITestCase
 from rest_framework import status
+from PIL import Image
 
 from .models import Machine, Product
 
@@ -122,3 +125,99 @@ class InitialImportCommandTests(TransactionTestCase):
         self.assertIn("Import succeeded", output.getvalue())
         self.assertEqual(Machine.objects.count(), 2)
         self.assertEqual(Product.objects.count(), 31)
+
+
+class ImagePermissionAndUploadTests(APITestCase):
+    def setUp(self):
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        override = override_settings(MEDIA_ROOT=media.name)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.admin = User.objects.create_user("admin", password="test-only", is_staff=True)
+        self.machine = Machine.objects.create(code="FR900", name="FR-900")
+        self.product = Product.objects.create(
+            sku="PAC-001", name="Middle Gear", machine=self.machine, quantity=10
+        )
+        self.url = f"/api/products/{self.product.id}/"
+
+    def upload(self, name="part.png", data=None):
+        if data is None:
+            buffer = BytesIO()
+            Image.new("RGB", (4, 4)).save(buffer, "PNG")
+            data = buffer.getvalue()
+        return self.client.patch(self.url, {"image": SimpleUploadedFile(name, data)}, format="multipart")
+
+    def test_staff_upload_retain_replace_and_remove(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.upload().status_code, 200)
+        self.product.refresh_from_db()
+        first = self.product.image.name
+        self.assertTrue(self.product.image.storage.exists(first))
+
+        self.client.patch(self.url, {"name": "Middle Gear"}, format="json")
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.image.name, first)
+
+        self.assertEqual(self.upload("other.png").status_code, 200)
+        self.product.refresh_from_db()
+        self.assertNotEqual(self.product.image.name, first)
+        self.assertFalse(self.product.image.storage.exists(first))
+
+        self.assertEqual(self.client.patch(self.url, {"image": None}, format="json").status_code, 200)
+        self.product.refresh_from_db()
+        self.assertFalse(self.product.image)
+
+    def test_upload_larger_than_memory_limit(self):
+        self.client.force_login(self.admin)
+        buffer = BytesIO()
+        Image.new("RGB", (4, 4)).save(buffer, "PNG")
+        padded = buffer.getvalue() + b"0" * (3 * 1024 * 1024)
+        self.assertEqual(self.upload(data=padded).status_code, 200)
+
+    def test_invalid_files_are_rejected(self):
+        self.client.force_login(self.admin)
+        self.assertEqual(self.upload(data=b"not an image").status_code, 400)
+        self.assertEqual(self.upload("wrong-extension.jpg").status_code, 400)
+        self.assertEqual(self.upload(data=b"0" * (5 * 1024 * 1024 + 1)).status_code, 400)
+
+    def test_non_staff_cannot_change_images_but_can_edit_parts(self):
+        self.client.force_login(User.objects.create_user("worker", password="test-only"))
+        self.assertEqual(self.upload().status_code, 400)
+        for body in ({"image": None}, {"remove_image": True}):
+            self.assertEqual(self.client.patch(self.url, body, format="json").status_code, 400)
+        response = self.client.patch(self.url, {"rack_number": "R1"}, format="json")
+        self.assertEqual(response.status_code, 200)
+
+
+@skipUnless((Path(settings.BASE_DIR) / "PACCO-Images.zip").exists(), "image archive not present")
+class ImageImportCommandTests(APITestCase):
+    def test_dry_run_then_commit_is_idempotent(self):
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        override = override_settings(MEDIA_ROOT=media.name)
+        override.enable()
+        self.addCleanup(override.disable)
+        first = Machine.objects.create(code="FR-900-12345678", name="FR-900")
+        Machine.objects.create(code="FR770", name="FR-770")
+        for number in range(1, 32):
+            Product.objects.create(sku=f"PAC-{number:03}", name=f"Part {number}", machine=first, quantity=number)
+
+        output = StringIO()
+        call_command("import_pacco_images", stdout=output)
+        self.assertIn("linked=33, skipped=0, failed=0", output.getvalue())
+        self.assertFalse(Product.objects.exclude(image="").exclude(image=None).exists())
+
+        with NamedTemporaryFile(suffix=".sql", delete=False) as backup:
+            backup.write(b"-- test backup\n")
+        self.addCleanup(Path(backup.name).unlink)
+        for expected in ("linked=33, skipped=0", "linked=0, skipped=33"):
+            output = StringIO()
+            call_command("import_pacco_images", "--commit", "--backup-file", backup.name, stdout=output)
+            self.assertIn(expected, output.getvalue())
+
+        for product in Product.objects.all():
+            self.assertIn(product.sku, product.image.name)
+            self.assertEqual(product.quantity, int(product.sku[-3:]))
+        for machine in Machine.objects.all():
+            self.assertIn(machine.name.replace("-", ""), machine.image.name)

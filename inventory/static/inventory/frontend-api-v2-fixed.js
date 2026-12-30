@@ -570,6 +570,31 @@ function getMachineImage(machine) {
     );
 }
 
+function imageFallback(img, icon) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "image-placeholder";
+    placeholder.textContent = icon;
+    img.replaceWith(placeholder);
+}
+
+function openProductDetail(productId) {
+    const product = products.find(item => String(item.id) === String(productId));
+
+    if (!product) return;
+
+    const image = el("productDetailImage");
+    image.hidden = false;
+    image.onerror = () => { image.hidden = true; };
+    image.src = getProductImage(product);
+    image.alt = product.name;
+    el("productDetailTitle").textContent = `${product.name} (${product.sku})`;
+    el("productDetailInfo").textContent = [
+        product.specification,
+        `Quantity: ${product.quantity ?? "Unconfirmed"}`
+    ].filter(Boolean).join(" | ");
+    el("productDetail").showModal();
+}
+
 function validImageFile(file) {
     if (!file) return true;
 
@@ -1222,7 +1247,7 @@ function renderMachines() {
                         src="${escapeHTML(imageURL)}"
                         alt="${escapeHTML(machine.name)}"
                         loading="lazy"
-                        onerror="this.style.display='none';"
+                        onerror="imageFallback(this, '⚙️')"
                     >
                 </div>
             `
@@ -1286,7 +1311,7 @@ function renderMachines() {
                             imageURL
                                 ? `
                                     <button
-                                        class="btn btn-gray"
+                                        class="btn btn-gray image-admin"
                                         type="button"
                                         onclick="removeMachineImage(${Number(machine.id)})"
                                     >
@@ -1375,6 +1400,16 @@ function openMachine(machineId) {
     }
 
     dashboardProductFilter = "all";
+
+    const machineImage = el("selectedMachineImage");
+
+    if (machineImage) {
+        const imageURL = getMachineImage(machine);
+        machineImage.hidden = !imageURL;
+        machineImage.onerror = () => { machineImage.hidden = true; };
+        if (imageURL) machineImage.src = imageURL;
+        machineImage.alt = machine.name;
+    }
 
     renderProducts();
 }
@@ -1915,7 +1950,8 @@ function renderProducts() {
                                     src="${escapeHTML(imageURL)}"
                                     alt="${escapeHTML(product.name)}"
                                     loading="lazy"
-                                    onerror="this.style.display='none';"
+                                    onerror="imageFallback(this, '📦')"
+                                    onclick="openProductDetail(${Number(product.id)})"
                                 >
                             `
                             : `
